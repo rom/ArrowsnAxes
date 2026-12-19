@@ -1,0 +1,7 @@
+/usr/local/bin/arrowsnaxes                  --  gen_context(system_u:object_r:arrowsnaxes_exec_t,s0)
+/etc/arrowsnaxes(/.*)?                          gen_context(system_u:object_r:arrowsnaxes_etc_t,s0)
+/etc/arrowsnaxes/tls(/.*)?                      gen_context(system_u:object_r:arrowsnaxes_cert_t,s0)
+/var/lib/arrowsnaxes(/.*)?                      gen_context(system_u:object_r:arrowsnaxes_var_lib_t,s0)
+/var/lib/private/arrowsnaxes(/.*)?              gen_context(system_u:object_r:arrowsnaxes_var_lib_t,s0)
+/usr/lib/systemd/system/arrowsnaxes.*       --  gen_context(system_u:object_r:arrowsnaxes_unit_file_t,s0)
+/etc/systemd/system/arrowsnaxes.*           --  gen_context(system_u:object_r:arrowsnaxes_unit_file_t,s0)
