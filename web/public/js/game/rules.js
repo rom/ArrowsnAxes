@@ -407,8 +407,12 @@ class Cans extends Rule {
     [[-0.21, 0, 0.21], [-0.105, 0.105], [0]].forEach((row, j) => row.forEach((x) => { this.cans.push({ x, y: s - h / 2 - j * h, w, h, a: 0, vx: 0, vy: 0, va: 0, st: 'stand', col: cols[k], label: labels[k] }); k++; }));
   }
   startVisit(side) { super.startVisit(side); this.rack(); this.counted = 0; }
+  standing() { return this.cans.filter((c) => c.st === 'stand').length; }
+  // A cleared rack ends the visit at once; the unused balls earn a bonus.
+  afterThrow() { super.afterThrow(); if (this.standing() === 0) this.endVisit = true; }
   hit(h, side) {
     const power = h.force;
+    if (this.sd) this.sdDist[side] = Math.hypot(h.x, h.y - (this.shelf - 0.15));
     let hitCan = null;
     for (const c of this.cans) if (c.st === 'stand' && Math.abs(h.x - c.x) < c.w / 2 + 0.05 && Math.abs(h.y - c.y) < c.h / 2 + 0.04) { hitCan = c; break; }
     if (!hitCan) return { pts: 0, label: Math.abs(h.x) < 1.4 && h.y < this.shelf ? t('MISSED THE CANS') : t('MISS'), bad: true, bounce: true, wait: 0.4 };
@@ -442,13 +446,34 @@ class Cans extends Rule {
   }
   settled() { return !this.moving; }
   finishVisit(side) {
-    const down = this.cans.filter((c) => c.st !== 'stand').length;
-    let pts = down * 10; if (down === this.cans.length) pts += 50;
+    const down = this.cans.length - this.standing(), all = down === this.cans.length;
+    const spare = all ? Math.max(0, this.throwsPerVisit - this.vthrows) : 0;
+    const pts = down * 10 + (all ? 50 : 0) + spare * 20;
     this.score[side] += pts;
-    this.m.popupText(down === this.cans.length ? t('ALL DOWN! +{pts}', { pts }) : t('{n} cans · +{pts}', { n: down, pts }), 0, -0.6, down === this.cans.length ? 'great' : 'ok', side);
+    const msg = spare ? t('ALL DOWN, {n} TO SPARE! +{pts}', { n: spare, pts }) : all ? t('ALL DOWN! +{pts}', { pts }) : t('{n} cans · +{pts}', { n: down, pts });
+    this.m.popupText(msg, 0, -0.6, all ? 'great' : 'ok', side);
     super.finishVisit(side);
   }
-  status() { return t('Knock the cans off the shelf · {n} standing · Rack {r}/{max}', { n: this.cans.filter((c) => c.st === 'stand').length, r: Math.max(this.visits[0], this.visits[1]) + 1, max: this.maxVisits }); }
+  // Level after the last rack: one sudden-death ball each. Most cans wins;
+  // if that is level too, the ball nearest the sweet spot (the middle of the
+  // bottom centre can) wins, so Can Alley never ends in a draw.
+  decide() {
+    if (this.score[0] !== this.score[1]) { super.decide(); return; }
+    if (!this.sd) {
+      this.sd = 1; this.sdDist = [Infinity, Infinity]; this.maxVisits++; this.throwsPerVisit = 1;
+      this.m.banner = { text: t('SUDDEN DEATH!'), sub: t('One ball each · most cans wins'), t: 2.4 };
+      this.m.sfx('sting');
+      return;
+    }
+    const [a, b] = this.sdDist;
+    if (a === b) { super.decide(); return; }
+    this.over = true; this.win = a < b ? 0 : 1;
+    this.m.popupScreen(t('Tiebreak: nearest the sweet spot!'), 'great');
+  }
+  status() {
+    if (this.sd) return t('Sudden death · one ball each · aim for the middle can · {n} standing', { n: this.standing() });
+    return t('Knock the cans off the shelf · {n} standing · Rack {r}/{max}', { n: this.standing(), r: Math.max(this.visits[0], this.visits[1]) + 1, max: this.maxVisits });
+  }
   aiAim() { const st = this.cans.filter((c) => c.st === 'stand').sort((a, b) => b.y - a.y); const c = st[0] || { x: 0, y: 0.4 }; return { x: c.x * 0.6, y: c.y }; }
   perf(side) { return this.score[side] * 3; }
 }
