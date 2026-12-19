@@ -1,0 +1,33 @@
+{
+  "listen": "127.0.0.1",
+  "port": 8080,
+  "dataDir": "/var/lib/arrowsnaxes",
+  "tlsCert": "",
+  "tlsKey": "",
+  "httpRedirectPort": 0,
+  "trustedProxies": [],
+  "trustProxyHeaders": false,
+  "frameAncestors": "*",
+
+  "title": "ArrowsnAxes",
+  "demo": false,
+  "language": "auto",
+  "difficulty": "normal",
+  "startLevel": 1,
+  "musicVolume": 70,
+  "sfxVolume": 80,
+  "attractTimeout": 60,
+  "maxScores": 10,
+  "scoreRate": 5,
+  "scoreBurst": 3,
+  "webDir": "",
+
+  "sandbox": true,
+  "sandboxStrict": false,
+  "seccompAction": "errno",
+  "user": "",
+  "group": "",
+
+  "logLevel": "info",
+  "logFormat": "text"
+}

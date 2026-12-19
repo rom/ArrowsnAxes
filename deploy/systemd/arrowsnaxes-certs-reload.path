@@ -1,0 +1,11 @@
+# Reloads ArrowsnAxes when its TLS certificate changes (e.g. after a Let's
+# Encrypt renewal). Enable with:  systemctl enable --now arrowsnaxes-certs-reload.path
+[Unit]
+Description=Watch the ArrowsnAxes TLS certificate for changes
+
+[Path]
+PathChanged=/etc/arrowsnaxes/tls/fullchain.pem
+Unit=arrowsnaxes-certs-reload.service
+
+[Install]
+WantedBy=multi-user.target

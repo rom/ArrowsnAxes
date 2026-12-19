@@ -1,0 +1,113 @@
+# systemd unit for the ArrowsnAxes game server.
+# Install: scripts/install.sh (see docs/USAGE.md and docs/SECURITY.md).
+# Exposure score:  systemd-analyze security arrowsnaxes.service
+#
+# Defense in depth: systemd confines the service from the outside (this file),
+# then the server confines itself from the inside (Landlock, capability drop,
+# seccomp allow list; see internal/sandbox), SELinux or AppArmor add a MAC
+# policy on top.
+[Unit]
+Description=ArrowsnAxes (darts, axes, knives, archery and ball games in the browser)
+Documentation=file:///usr/local/share/doc/arrowsnaxes/USAGE.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStartPre=/usr/local/bin/arrowsnaxes -config /etc/arrowsnaxes/config.json -print-config
+ExecStart=/usr/local/bin/arrowsnaxes -config /etc/arrowsnaxes/config.json -sandbox-strict
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=3s
+TimeoutStopSec=15s
+UnsetEnvironment=LD_PRELOAD LD_LIBRARY_PATH
+
+# --- identity ---------------------------------------------------------------
+# A fixed system user (created by scripts/install.sh) keeps file ownership in
+# /var/lib/arrowsnaxes stable. DynamicUser=yes works as well: then remove
+# User=/Group= and the files move to /var/lib/private/arrowsnaxes.
+User=arrowsnaxes
+Group=arrowsnaxes
+StateDirectory=arrowsnaxes
+StateDirectoryMode=0700
+ConfigurationDirectory=arrowsnaxes
+ConfigurationDirectoryMode=0750
+UMask=0077
+
+# --- capabilities -------------------------------------------------------------
+# None. To listen on 80/443 directly, use
+#   CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+#   AmbientCapabilities=CAP_NET_BIND_SERVICE
+# and set PrivateUsers=no below. The server drops the capability itself as
+# soon as its listeners are open. Alternatives: a reverse proxy, a firewall
+# redirect (443 -> 8443) or net.ipv4.ip_unprivileged_port_start.
+CapabilityBoundingSet=
+AmbientCapabilities=
+NoNewPrivileges=yes
+SecureBits=noroot-locked
+
+# --- file system -----------------------------------------------------------------
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+DevicePolicy=closed
+ProtectProc=invisible
+ProcSubset=pid
+ReadWritePaths=/var/lib/arrowsnaxes
+ReadOnlyPaths=-/etc/arrowsnaxes
+InaccessiblePaths=-/root -/boot -/media -/mnt -/srv -/opt
+TemporaryFileSystem=/var/cache /var/log /var/spool
+# Nothing may be executed except the server binary.
+NoExecPaths=/
+ExecPaths=/usr/local/bin/arrowsnaxes
+
+# --- kernel --------------------------------------------------------------------------
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RemoveIPC=yes
+KeyringMode=private
+PrivateUsers=yes
+PrivateIPC=yes
+
+# --- namespaces / network --------------------------------------------------------------
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# Only the configured ports may be bound. Adapt when you change "port" or
+# "httpRedirectPort".
+SocketBindDeny=any
+SocketBindAllow=tcp:80
+SocketBindAllow=tcp:443
+SocketBindAllow=tcp:8080
+SocketBindAllow=tcp:8443
+# The server never makes outbound connections. To restrict who may connect,
+# uncomment and adapt (e.g. only the LAN and a reverse proxy):
+#IPAddressDeny=any
+#IPAddressAllow=localhost 192.168.0.0/16 10.0.0.0/8
+
+# --- system calls ------------------------------------------------------------------------
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @mount @debug @cpu-emulation @obsolete @raw-io @reboot @swap @module @clock @resources
+# re-allow what the built-in sandbox needs to confine itself further
+SystemCallFilter=setrlimit prlimit64 capset prctl seccomp landlock_create_ruleset landlock_add_rule landlock_restrict_self
+SystemCallErrorNumber=EPERM
+
+# --- resources ------------------------------------------------------------------------------
+LimitNOFILE=8192
+LimitCORE=0
+TasksMax=256
+MemoryMax=512M
+MemoryHigh=384M
+CPUQuota=200%
+
+[Install]
+WantedBy=multi-user.target

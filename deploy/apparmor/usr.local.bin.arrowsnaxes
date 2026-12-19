@@ -1,0 +1,44 @@
+# AppArmor profile for the ArrowsnAxes game server (Debian/Ubuntu/SUSE).
+# Install:  sudo cp deploy/apparmor/usr.local.bin.arrowsnaxes /etc/apparmor.d/
+#           sudo apparmor_parser -r /etc/apparmor.d/usr.local.bin.arrowsnaxes
+abi <abi/3.0>,
+include <tunables/global>
+
+profile arrowsnaxes /usr/local/bin/arrowsnaxes flags=(enforce) {
+  include <abstractions/base>
+
+  capability net_bind_service,
+  capability setpcap,
+  capability setuid,
+  capability setgid,
+
+  network inet stream,
+  network inet6 stream,
+  network unix dgram,
+  signal (receive) peer=unconfined,
+  signal (send, receive) peer=arrowsnaxes,
+
+  /usr/local/bin/arrowsnaxes mr,
+  /etc/arrowsnaxes/ r,
+  /etc/arrowsnaxes/** r,
+  /etc/letsencrypt/live/** r,
+  /etc/letsencrypt/archive/** r,
+  /etc/localtime r,
+  /usr/share/zoneinfo/** r,
+  /etc/passwd r,
+  /etc/group r,
+  /etc/nsswitch.conf r,
+  owner /var/lib/arrowsnaxes/ rw,
+  owner /var/lib/arrowsnaxes/** rwk,
+  owner /var/lib/private/arrowsnaxes/ rw,
+  owner /var/lib/private/arrowsnaxes/** rwk,
+  /dev/null rw,
+  /proc/sys/net/core/somaxconn r,
+  /sys/kernel/mm/transparent_hugepage/hpage_pmd_size r,
+  owner /proc/@{pid}/** r,
+
+  deny /** x,
+  deny ptrace,
+  deny mount,
+  deny /proc/sys/kernel/** w,
+}

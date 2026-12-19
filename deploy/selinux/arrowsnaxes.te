@@ -1,0 +1,75 @@
+# SELinux policy module for the ArrowsnAxes game server.
+# Build & install: deploy/selinux/build.sh   (needs selinux-policy-devel)
+#
+# Domain arrowsnaxes_t: listens on its ports, reads its configuration and
+# certificates, writes only its state directory (high scores). It cannot
+# execute programs, make outbound connections or read other services' files.
+policy_module(arrowsnaxes, 1.0.0)
+
+########################################
+# Declarations
+########################################
+
+type arrowsnaxes_t;
+type arrowsnaxes_exec_t;
+init_daemon_domain(arrowsnaxes_t, arrowsnaxes_exec_t)
+
+type arrowsnaxes_etc_t;
+files_config_file(arrowsnaxes_etc_t)
+
+type arrowsnaxes_cert_t;
+files_type(arrowsnaxes_cert_t)
+
+# high scores
+type arrowsnaxes_var_lib_t;
+files_type(arrowsnaxes_var_lib_t)
+
+# listening ports:  semanage port -a -t arrowsnaxes_port_t -p tcp 8080
+type arrowsnaxes_port_t;
+corenet_port(arrowsnaxes_port_t)
+
+type arrowsnaxes_unit_file_t;
+systemd_unit_file(arrowsnaxes_unit_file_t)
+
+########################################
+# Policy
+########################################
+
+allow arrowsnaxes_t self:process { signal_perms setrlimit setcap getcap getsched };
+allow arrowsnaxes_t self:capability { net_bind_service setpcap setuid setgid };
+dontaudit arrowsnaxes_t self:capability { dac_override dac_read_search sys_admin };
+allow arrowsnaxes_t self:fifo_file rw_fifo_file_perms;
+
+allow arrowsnaxes_t self:tcp_socket create_stream_socket_perms;
+allow arrowsnaxes_t self:unix_dgram_socket create_socket_perms;
+corenet_tcp_bind_generic_node(arrowsnaxes_t)
+allow arrowsnaxes_t arrowsnaxes_port_t:tcp_socket name_bind;
+corenet_tcp_bind_http_port(arrowsnaxes_t)
+corenet_sendrecv_all_client_packets(arrowsnaxes_t)
+
+read_files_pattern(arrowsnaxes_t, arrowsnaxes_etc_t, arrowsnaxes_etc_t)
+list_dirs_pattern(arrowsnaxes_t, arrowsnaxes_etc_t, arrowsnaxes_etc_t)
+read_files_pattern(arrowsnaxes_t, arrowsnaxes_cert_t, arrowsnaxes_cert_t)
+read_lnk_files_pattern(arrowsnaxes_t, arrowsnaxes_cert_t, arrowsnaxes_cert_t)
+list_dirs_pattern(arrowsnaxes_t, arrowsnaxes_cert_t, arrowsnaxes_cert_t)
+manage_files_pattern(arrowsnaxes_t, arrowsnaxes_var_lib_t, arrowsnaxes_var_lib_t)
+manage_dirs_pattern(arrowsnaxes_t, arrowsnaxes_var_lib_t, arrowsnaxes_var_lib_t)
+files_var_lib_filetrans(arrowsnaxes_t, arrowsnaxes_var_lib_t, { dir file })
+
+kernel_read_system_state(arrowsnaxes_t)
+kernel_read_kernel_sysctls(arrowsnaxes_t)
+dev_read_urand(arrowsnaxes_t)
+dev_read_rand(arrowsnaxes_t)
+dev_rw_null(arrowsnaxes_t)
+files_read_etc_files(arrowsnaxes_t)
+miscfiles_read_localization(arrowsnaxes_t)
+logging_send_syslog_msg(arrowsnaxes_t)
+fs_getattr_all_fs(arrowsnaxes_t)
+auth_read_passwd(arrowsnaxes_t)
+
+optional_policy(`
+	miscfiles_read_generic_certs(arrowsnaxes_t)
+')
+
+# Deliberately absent: execute rights on any file, name_connect on any port
+# (no outbound connections) and access to other services' files.

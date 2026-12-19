@@ -1,0 +1,16 @@
+## <summary>ArrowsnAxes game server.</summary>
+
+########################################
+## <summary>
+##	Read the ArrowsnAxes configuration.
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`arrowsnaxes_read_config',`
+	gen_require(`
+		type arrowsnaxes_etc_t;
+	')
+	read_files_pattern($1, arrowsnaxes_etc_t, arrowsnaxes_etc_t)
+')

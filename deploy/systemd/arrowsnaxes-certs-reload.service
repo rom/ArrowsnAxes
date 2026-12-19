@@ -1,0 +1,6 @@
+[Unit]
+Description=Reload the ArrowsnAxes TLS certificate
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl reload arrowsnaxes.service
