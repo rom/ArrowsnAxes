@@ -91,6 +91,8 @@ entry are in [docs/USAGE.md](docs/USAGE.md).
 | Archery at 50 m in the barn | Darts: Around the Clock in the club |
 | ![Pentathlon](docs/images/pentathlon-arena-3d.jpg) | ![Can alley](docs/images/balls-cans-park-2d.jpg) |
 | The Pentathlon in the Grand Arena | Balls: Can Alley at the amusement park (2D) |
+| ![Can Alley sudden death](docs/images/balls-cans-sudden-death-3d.jpg) | ![Can Alley tiebreak](docs/images/balls-cans-tiebreak-2d.jpg) |
+| Can Alley: level after the last rack, so it's sudden death | Still level after sudden death: nearest the sweet spot wins (2D) |
 
 ### Three camera views
 
@@ -142,8 +144,10 @@ Aim with the mouse, arrow keys, stick or a finger. Your aim sways: more
 stamina, less sway. Hold **Space** (or the mouse button, gamepad A, the
 THROW button) to charge and release in the **green zone**. Axes and knives
 must spin right or they bounce off; arrows drift in the wind; cans need a
-hard throw. **V** switches the camera, **K** calls a killshot with axes,
-**Esc** pauses. All keys can be changed in Settings.
+hard throw, and a level Can Alley match goes to one sudden-death ball each
+(then nearest the middle can wins), so it never ends in a draw. **V**
+switches the camera, **K** calls a killshot with axes, **Esc** pauses. All
+keys can be changed in Settings.
 
 ## Documentation
 
