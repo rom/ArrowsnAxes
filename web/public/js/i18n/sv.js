@@ -349,6 +349,7 @@ export default {
   'MISSED THE CANS': 'MISSADE BURKARNA',
   'TOO SOFT!': 'FÖR LÖST!',
   'CRASH!': 'KRASCH!',
+  'TARGET VIEW': 'MÅLVY',
   'ALL DOWN! +{pts}': 'ALLA NERE! +{pts}',
   'ALL DOWN, {n} TO SPARE! +{pts}': 'ALLA NERE, {n} BOLLAR ÖVER! +{pts}',
   'SUDDEN DEATH!': 'SUDDEN DEATH!',

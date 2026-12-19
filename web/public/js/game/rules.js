@@ -468,7 +468,7 @@ class Cans extends Rule {
     const [a, b] = this.sdDist;
     if (a === b) { super.decide(); return; }
     this.over = true; this.win = a < b ? 0 : 1;
-    this.m.popupScreen(t('Tiebreak: nearest the sweet spot!'), 'great');
+    this.endNote = t('Tiebreak: nearest the sweet spot!'); // shown under the result banner
   }
   status() {
     if (this.sd) return t('Sudden death · one ball each · aim for the middle can · {n} standing', { n: this.standing() });

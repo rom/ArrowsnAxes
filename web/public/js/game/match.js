@@ -284,7 +284,7 @@ export class Match {
     if (w === 0) { a.setBase('cheer'); a.setExpr('cheer', 9); b.setBase('sad'); b.setExpr('sad', 9); sfx('fanfare'); sfx('cheer', 1.4); this.confetti(); }
     else if (w === 1) { b.setBase('cheer'); b.setExpr('cheer', 9); a.setBase('sad'); a.setExpr('sad', 9); sfx('defeat'); sfx('groan'); }
     else { a.setBase('shrug'); b.setBase('shrug'); sfx('miss'); }
-    this.banner = { text: w === 0 ? t('{name} WINS!', { name: this.names[0] }) : w === 1 ? t('{name} WINS', { name: this.names[1] }) : t('A DRAW!'), sub: `${this.rule.hudScore(0)}  —  ${this.rule.hudScore(1)}`, t: 3.2, big: true };
+    this.banner = { text: w === 0 ? t('{name} WINS!', { name: this.names[0] }) : w === 1 ? t('{name} WINS', { name: this.names[1] }) : t('A DRAW!'), sub: `${this.rule.hudScore(0)}  —  ${this.rule.hudScore(1)}${this.rule.endNote ? ' · ' + this.rule.endNote : ''}`, t: 3.2, big: true };
     this.setState('end');
     this.pushHud();
   }
@@ -440,7 +440,7 @@ export class Match {
     g.beginPath(); rrect(g, fx - pad, fy - pad, pad * 2, pad * 2, 18 * unit); g.clip();
     this.drawTargetFace(g, fx, fy, FR);
     g.restore();
-    outlinedText(g, 'TARGET VIEW', fx, fy - pad - 14 * unit, { size: 18 * unit, fill: '#f0d8a0', lw: 4 * unit, font: 'system-ui, sans-serif' });
+    outlinedText(g, t('TARGET VIEW'), fx, fy + pad - 16 * unit, { size: 18 * unit, fill: '#f0d8a0', lw: 4 * unit, font: 'system-ui, sans-serif' });
     this.drawAimUI(g, L, unit, fx, fy, FR);
     this.drawSpeech(g, L, unit);
   }
