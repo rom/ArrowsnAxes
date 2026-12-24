@@ -8,6 +8,7 @@ import { VENUES } from '../art/venues.js';
 import { LEVELS, DISCIPLINES, MODES } from '../game/levels.js';
 import { fmt } from '../core/util.js';
 import { t, LANGS, setLang } from '../core/i18n.js';
+import { mountFlags, showFlags } from './langflags.js';
 
 let app, opts, root, hudEl, cur = null, data = null, stack = [];
 const $ = (s, el = root) => el.querySelector(s);
@@ -22,6 +23,7 @@ export function init(a, o) {
   root.addEventListener('change', onInput);
   root.addEventListener('pointerover', (e) => { if (e.target.closest('button') && e.pointerType === 'mouse') sfx('hover'); });
   setupHud();
+  mountFlags(Object.fromEntries(LANGS.map((l) => [l.id, l.name])), (id) => { sfx('click'); settings.lang = id; saveSettings(); changeLang(); });
   onAction((act, down, ev) => {
     if (!down || !cur) return;
     if (act === 'pause' && cur !== 'splash' && cur !== 'pause' && cur !== 'nameEntry') { back(); return; }
@@ -60,12 +62,22 @@ export function show(name, d = null) {
   cur = name; data = d;
   root.innerHTML = `<section class="screen screen-${name}">${SCREENS[name](d)}</section>`;
   root.hidden = false;
+  showFlags(true);
   AFTER[name]?.(d);
   const f = root.querySelector('[autofocus]') || root.querySelector('.screen button:not([disabled])');
   if (f && !isTouch()) setTimeout(() => f.focus({ preventScroll: true }), 30);
   touchActivity();
 }
-export function hide() { cur = null; root.innerHTML = ''; root.hidden = true; }
+export function hide() { cur = null; root.innerHTML = ''; root.hidden = true; showFlags(false); }
+// Use settings.lang at once: HUD and the current screen, keeping the settings tab and typed text.
+function changeLang() {
+  setLang(settings.lang); setupHud(); app.match?.pushHud();
+  if (!cur) return;
+  const tab = $('.tab.sel')?.dataset.id, typed = [...root.querySelectorAll('input[id]')].map((i) => [i.id, i.value]);
+  show(cur, data);
+  if (cur === 'settings') $(`.tab[data-id="${tab}"]`).click();
+  for (const [id, v] of typed) document.getElementById(id).value = v;
+}
 function back() {
   sfx('click');
   if (cur === 'title') return;
@@ -245,7 +257,7 @@ const AFTER = {
   character: () => drawCharPreview(),
   levelInfo: (n) => { for (const c of root.querySelectorAll('canvas.pt')) { const w = c.dataset.who; const a = new Actor(w === 'player' ? playerSpec(settings.look, settings.playerName) : CAST[w]); if (w !== 'player') a.setExpr('smug'); drawPortrait(c.getContext('2d'), a, 0, 0, 200, 200, w === 'player' ? ['#1a3a5a', '#0a1a2a'] : ['#5a1a1a', '#1a0a0a']); } void n; },
   scores: () => loadScores('all'),
-  result: (d) => { sfx(d.res.win ? 'levelUp' : 'miss'); },
+  result: (d) => { if (!d.heard) sfx(d.res.win ? 'levelUp' : 'miss'); d.heard = true; },
 };
 let previewActor = null, previewRaf = 0;
 function drawCharPreview() {
@@ -338,7 +350,7 @@ function onInput(e) {
     if (k === 'music' || k === 'sfx') applyVolumes();
     if (k === 'reducedMotion') app.applyTheme();
     if (k === 'view' && app.match) app.match.view = settings.view;
-    if (k === 'lang') { setLang(settings.lang); setupHud(); show('settings'); }
+    if (k === 'lang') changeLang();
   }
   if (el.dataset.look) { settings.look[el.dataset.look] = el.value; saveSettings(); if (previewActor) previewActor.spec = playerSpec(settings.look, settings.playerName); }
 }

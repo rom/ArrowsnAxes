@@ -90,7 +90,6 @@ export async function loadServerConfig() {
     settings.difficulty = server.difficulty || settings.difficulty;
     settings.music = server.musicVolume ?? settings.music;
     settings.sfx = server.sfxVolume ?? settings.sfx;
-    settings.lang = server.language || settings.lang;
   }
   if (q.has('lang')) settings.lang = q.get('lang');
   if (q.has('difficulty')) settings.difficulty = diffById(q.get('difficulty')).id;

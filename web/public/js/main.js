@@ -1,6 +1,6 @@
 // ArrowsnAxes client entry: render loop, scenes, campaign flow, demo mode
 // and the arcade launcher bridge.
-import { t, setLang } from './core/i18n.js';
+import { t, setLang, setFallbackLang } from './core/i18n.js';
 import { clamp, R as RND, rng } from './core/util.js';
 import { settings, progress, saveProgress, server, loadServerConfig, diffById, newRun, xpForRank, THEMES } from './core/store.js';
 import { pollInput, endFrame, bindPointer, onAction, activity, touchActivity, pressed } from './core/input.js';
@@ -310,6 +310,7 @@ function applyTheme() {
 async function boot() {
   resize(); bindPointer(canvas);
   await loadServerConfig();
+  setFallbackLang(server.language);
   setLang(settings.lang);
   applyTheme();
   document.title = server.title || 'ArrowsnAxes';

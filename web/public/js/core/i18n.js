@@ -15,6 +15,10 @@ export const LANGS = [
 ];
 
 let cur = LANGS[0];
+let fallback = 'en';
+
+// The server's default language: only for browsers that ask for none of LANGS.
+export function setFallbackLang(id) { if (LANGS.some((l) => l.id === id)) fallback = id; }
 
 export function browserLang() {
   const prefs = navigator.languages?.length ? navigator.languages : [navigator.language || 'en'];
@@ -22,7 +26,7 @@ export function browserLang() {
     const code = String(p).toLowerCase().split('-')[0];
     if (LANGS.some((l) => l.id === code)) return code;
   }
-  return 'en';
+  return fallback;
 }
 
 // id: 'en' | 'sv' | 'auto' (follow the browser)
