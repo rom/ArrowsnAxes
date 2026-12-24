@@ -39,7 +39,9 @@ files at all.
 * **Top 10** per difficulty, kept by the server.
 * **Demo mode.** AI against AI through every discipline, boss and view;
   starts from the menu, after a minute of idling or with `-demo`.
-* **Settings.** Language (English and Svenska), key bindings, six colour
+* **English and Swedish.** Follows the browser, or pick a flag in the top
+  right corner or in Settings.
+* **Settings.** Key bindings, six colour
   themes, camera view, graphics quality, volumes, aim sensitivity, reduced
   motion, hints.
 * **Plays everywhere.** Keyboard, mouse, gamepad and touch; responsive from
